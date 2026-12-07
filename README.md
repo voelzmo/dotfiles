@@ -70,28 +70,29 @@ $ kubectl krew list > kubectl-krew-plugins.txt
 
 ## OpenCode sandbox
 
-`opencode-sandbox [<repo>]` runs opencode without permission prompts (except for `git push`) inside
-[srt](https://github.com/anthropics/sandbox-runtime), on a clone in `~/workspace/sandbox/<repo>`. srt applies
-`opencode-sandbox/srt-settings.json` to opencode and everything it starts:
-
-- reads: nothing below `~` except the clone, the sandbox state and the go/mise/git files listed there. `.env` files stay hidden.
-- writes: only the clone, the sandbox state, the go caches and srt's temp directory.
-- network: only the domains listed there, plus `localhost` (opencode talks to its own server and to the local model proxy that way).
-
-The opencode config is generated on each start from the global one: same providers and policies, the permissions from
-`opencode-overrides.json`, and no MCP servers. The regular sign-ins are not available in the sandbox: it has its own
-database. Sign in for the sandbox with `opencode-sandbox --login github-copilot`, which runs outside of srt (the device
-flow needs github.com). The sandbox then reaches the Copilot API, with a token that can only read the GitHub profile.
-`opencode/cli.json` and `opencode/themes/` are copied in, so the sandbox looks the same.
-
-Bring changes back by fetching from the clone, then review them before running anything from them on the host:
+`opencode-sandbox` runs opencode without permission prompts (only `git push` asks) inside
+[srt](https://github.com/anthropics/sandbox-runtime), on a separate clone of a repository.
 
 ```sh
+# once: sign in to GitHub Copilot for the sandbox (runs outside of srt), then check the sandbox
+$ opencode-sandbox --login github-copilot
+$ opencode-sandbox/check-sandbox
+
+# clones the repo to ~/workspace/sandbox/<repo> on the first start, reuses that clone afterwards
+$ opencode-sandbox [<repo>]
+
+# bring the commits back into the real repo, and review them before running anything from them
 $ git fetch ~/workspace/sandbox/<repo> <branch>:sandbox/<branch>
+$ git log -p master..sandbox/<branch>
 ```
 
-srt protects the clone's git hooks and config, but not e.g. `.envrc`, `.opencode/` or `Makefile`s.
+The clone's `origin` is the local repo: update the clone with `git -C ~/workspace/sandbox/<repo> pull`, or delete it
+to get a fresh one.
 
-After changing `srt-settings.json` or bumping srt in `mise-config.toml`, run `opencode-sandbox/check-sandbox`: it tries
-to get past the sandbox (home directory, keychain, git credentials, the unsandboxed opencode service, network) and
-checks that opencode's shell tool runs inside it.
+In the sandbox, opencode and everything it starts can only read the clone and the go/mise/git files listed in
+`srt-settings.json`, write to the clone, the go caches and its state, and reach the listed domains (go and npm
+registries, the Copilot API) plus `localhost`. No `.env` files, MCP servers, docker or other GitHub access. The config
+is generated from the global one on each start; sessions and sign-ins live in `~/.local/state/opencode-sandbox`. srt
+protects the clone's git hooks and config, but not `.envrc`, `.opencode/` or `Makefile`s, hence the review.
+
+Run `opencode-sandbox/check-sandbox` again after changing `srt-settings.json` or bumping srt.
