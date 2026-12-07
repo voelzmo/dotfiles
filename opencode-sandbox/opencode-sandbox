@@ -2,7 +2,7 @@
 # Runs opencode with allow-everything permissions inside srt (anthropic sandbox-runtime), on a separate
 # clone of a repository. See README.md, section "OpenCode sandbox".
 #
-# Usage: opencode-sandbox [<repo>]    (default: the repository of the current directory)
+# Usage: opencode-sandbox [<repo> [<opencode args>...]]    (default: the repository of the current directory)
 #        opencode-sandbox --login [<provider>]    sign in for the sandbox, e.g. --login github-copilot
 set -euo pipefail
 
@@ -17,6 +17,7 @@ if [[ ${1-} == --login ]]; then
 fi
 
 source_repo="$(git -C "${1:-.}" rev-parse --show-toplevel)"
+(($#)) && shift
 clone="$clones/$(basename "$source_repo")"
 
 if [[ ! -d "$clone" ]]; then
@@ -30,4 +31,4 @@ echo "bring changes back from $source_repo with: git fetch $clone <branch>, then
 
 cd "$clone"
 # --standalone: without it the tools would run in the shared background service, outside of the sandbox.
-exec "$here/sandboxed" opencode --standalone
+exec "$here/sandboxed" opencode --standalone "$@"
