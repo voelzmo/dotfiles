@@ -1,0 +1,74 @@
+- clean: ['~']
+
+- shell:
+  - [./install-homebrew.sh, Installing Homebrew]
+  - [mkdir -p ~/workspace, Creating ~/workspace]
+  # a plain clone, not a submodule: this is where the plugins are developed. Never pulled here.
+  - [test -d ~/workspace/k9s-plugins || git clone https://github.com/voelzmo/k9s-plugins.git ~/workspace/k9s-plugins, Cloning k9s-plugins]
+  - [./configure-git, Setting up gitconfig]
+  - [git config core.hooksPath githooks, Enabling the pre-push hook of this repo]
+  - [./brew-auto-update/install.sh, Installing automated brew upgrade]
+  # needs sudo on the first run, hence stdin. The login window step is manual, see README.
+  - command: ./install-keyboard-layout.sh
+    description: Installing the umlauts keyboard layout
+    stdin: true
+    stdout: true
+    stderr: true
+
+- link:
+    ~/.zshrc: zshrc
+    ~/.aliases: aliases
+    ~/.zsh_plugins.txt: zsh_plugins.txt
+    ~/.config/starship.toml:
+      create: true
+      path: starship.toml
+    ~/.config/mise/config.toml:
+      create: true
+      path: mise-config.toml
+    # LazyVim writes lazy-lock.json and lazyvim.json into this directory, i.e. into the repo
+    ~/.config/nvim:
+      create: true
+      path: nvim
+    # only the themes: the rest of ~/.config/opencode holds credentials and service state. cli.json is applied
+    # via OPENCODE_CLI_CONFIG_CONTENT, see zshrc.
+    ~/.config/opencode/themes/tokyonight_day.json:
+      create: true
+      path: opencode/themes/tokyonight_day.json
+    ~/.local/bin/opencode-sandbox:
+      create: true
+      path: opencode-sandbox/opencode-sandbox
+    # don't install gem documentation, that takes often longer than the gem itself
+    ~/.gemrc:
+      path: gemrc
+      force: true
+    # core.excludesfile points here, see configure-git. 'force' replaces a pre-existing plain file;
+    # its contents are already part of the tracked gitignore.
+    ~/.gitignore:
+      path: gitignore
+      force: true
+    ~/Library/Application Support/Code/User/settings.json:
+      create: true
+      path: vscode-settings.json
+    # k9s loads every file from this directory. Symlinking from the clone makes 'git pull' there update them.
+    ~/Library/Application Support/k9s/plugins/:
+      create: true
+      glob: true
+      path: ~/workspace/k9s-plugins/plugins/*.yaml
+
+- shell:
+  # some casks run installers that ask for the sudo password, hence stdin.
+  # Without --verbose, brew bundle only prints the output of 'brew install' if it fails.
+  - command: brew bundle --verbose
+    description: Installing Homebrew packages
+    stdin: true
+    stdout: true
+    stderr: true
+  - [./configure-docker, Configuring the docker CLI for colima]
+  # compiling ruby takes a while, show progress instead of appearing stuck
+  - command: mise install
+    description: Installing ruby and node via mise
+    stdout: true
+    stderr: true
+  - [./macos-defaults.sh, Applying macOS defaults]
+  - [kubectl krew install < kubectl-krew-plugins.txt]
+  - [gcloud components install gke-gcloud-auth-plugin]

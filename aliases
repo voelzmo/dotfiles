@@ -1,0 +1,2 @@
+# gron converts json into greppable pieces. 'ungron' can convert it back
+alias ungron="gron --ungron"

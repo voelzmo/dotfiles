@@ -1,0 +1,8 @@
+# Global mise config, linked to ~/.config/mise/config.toml (see install.conf.yaml).
+# Run 'mise install' to install everything listed here.
+[tools]
+ruby = "3"
+# mason.nvim installs several language servers (yaml, json, docker, pyright, markdownlint) via npm
+node = "lts"
+# srt sandboxes opencode, see opencode-sandbox/. Pinned: bump it deliberately and re-run the checks from the README.
+"npm:@anthropic-ai/sandbox-runtime" = "0.0.83"

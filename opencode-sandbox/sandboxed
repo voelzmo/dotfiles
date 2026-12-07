@@ -1,0 +1,34 @@
+#!/usr/bin/env bash
+# Runs a command in the current directory inside the opencode sandbox: srt with srt-settings.json, and XDG
+# directories in the sandbox state, with an opencode config generated from the global one.
+# Used by opencode-sandbox and check-sandbox.
+#
+# Usage: sandboxed [--no-srt] <command> [<args>...]
+#   --no-srt: only the sandbox's XDG directories, without srt. For signing in to providers, which needs domains
+#             that the sandbox doesn't allow.
+set -euo pipefail
+
+here="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")" && pwd)"
+state="$HOME/.local/state/opencode-sandbox" # also referenced in srt-settings.json
+
+command -v srt >/dev/null || { echo "srt not found, run 'mise install'" >&2; exit 1; }
+
+mkdir -p "$state/config/opencode"
+python3 "$here/render-config.py" "$here/opencode-overrides.json" > "$state/config/opencode/opencode.json"
+# Copies, not links: the sandbox can't read the repository. Replaced on every start, opencode may rewrite cli.json.
+rm -rf "$state/config/opencode/themes"
+cp -R "$here/../opencode/themes" "$here/../opencode/cli.json" "$state/config/opencode/"
+
+# Own XDG directories: the generated config, and only the sign-ins made for the sandbox (see opencode-sandbox --login).
+xdg=(
+  XDG_CONFIG_HOME="$state/config"
+  XDG_DATA_HOME="$state/data"
+  XDG_STATE_HOME="$state/state"
+  XDG_CACHE_HOME="$state/cache"
+)
+
+if [[ ${1-} == --no-srt ]]; then
+  shift
+  exec env "${xdg[@]}" "$@"
+fi
+exec srt --settings "$here/srt-settings.json" -- env "${xdg[@]}" "$@"

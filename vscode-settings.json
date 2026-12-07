@@ -1,0 +1,64 @@
+{
+    "workbench.colorTheme": "Solarized Light",
+    "latex-workshop.view.pdf.viewer": "browser",
+    "breadcrumbs.enabled": true,
+    "explorer.confirmDragAndDrop": false,
+    "vs-kubernetes": {
+        "vs-kubernetes.minikube-path": "${userHome}/.vs-kubernetes/tools/minikube/darwin-amd64/minikube",
+        "vs-kubernetes.crd-code-completion": "disabled",
+        "vs-kubernetes.minikube-show-information-expiration": "2023-07-18T09:53:42.365Z"
+    },
+    "go.useLanguageServer": true,
+    "editor.fontFamily": "'Fira Code',Menlo, Monaco, 'Courier New', monospace",
+    "editor.fontSize": 14,
+    "editor.suggestSelection": "first",
+    "vsintellicode.modify.editor.suggestSelection": "automaticallyOverrodeDefaultValue",
+    "files.exclude": {
+        "**/.classpath": true,
+        "**/.project": true,
+        "**/.settings": true,
+        "**/.factorypath": true
+    },
+    "editor.columnSelection": false,
+    "go.toolsManagement.autoUpdate": true,
+    "workbench.startupEditor": "newUntitledFile",
+    "redhat.telemetry.enabled": false,
+    "editor.bracketPairColorization.enabled": true,
+    "editor.guides.bracketPairs": "active",
+    "editor.bracketPairColorization.independentColorPoolPerBracketType": true,
+    "[python]": {
+        "editor.formatOnType": true,
+        "editor.defaultFormatter": "ms-python.black-formatter",
+        "editor.formatOnSave": true
+    },
+    "isort.args":["--profile", "black"],
+    "workbench.editor.empty.hint": "hidden",
+    "git.openRepositoryInParentFolders": "never",
+    "python.analysis.typeCheckingMode": "standard",
+    "github.copilot.nextEditSuggestions.enabled": true,
+    "flake8.args": [
+        "--max-line-length=120"
+    ],
+    "black-formatter.args": [
+        "--preview",
+        "--line-length=120"
+    ],
+    "[dockercompose]": {
+        "editor.insertSpaces": true,
+        "editor.tabSize": 2,
+        "editor.autoIndent": "advanced",
+        "editor.quickSuggestions": {
+            "other": true,
+            "comments": false,
+            "strings": true
+        },
+        "editor.defaultFormatter": "redhat.vscode-yaml"
+    },
+    "[github-actions-workflow]": {
+        "editor.defaultFormatter": "redhat.vscode-yaml"
+    },
+    "git.blame.editorDecoration.enabled": true,
+    "docker.extension.enableComposeLanguageServer": false,
+    "chat.viewSessions.orientation": "stacked",
+    "chat.agent.sandbox.enabled": "on"
+}

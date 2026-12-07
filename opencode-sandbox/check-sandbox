@@ -1,0 +1,112 @@
+#!/usr/bin/env bash
+# Probes the opencode sandbox: every line has to start with "ok" or "skip". Run it after changing srt-settings.json
+# or bumping srt. Prints neither file contents nor credentials. The last check sends one prompt to the model.
+#
+# A check that expects "blocked" only counts if the same command works outside of the sandbox. Otherwise it is
+# skipped: a command that fails anyway proves nothing about the sandbox.
+#
+# Usage: check-sandbox
+set -uo pipefail
+
+here="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")" && pwd)"
+command -v srt >/dev/null || { echo "srt not found, run 'mise install'" >&2; exit 1; }
+command -v timeout >/dev/null || { echo "timeout not found, it comes with the coreutils formula" >&2; exit 1; }
+
+mkdir -p "$HOME/workspace/sandbox"
+dir="$(mktemp -d "$HOME/workspace/sandbox/.check.XXXXXX")"
+outside="$HOME/workspace/.opencode-sandbox-check"
+trap 'rm -rf "$dir" "$outside"' EXIT
+git -C "$dir" init -q
+touch "$dir/.env"
+
+indent() { printf '      %s\n' "${1//$'\n'/$'\n'      }"; }
+
+if ! error="$(cd "$dir" && "$here/sandboxed" true 2>&1)"; then
+  echo "FAIL  the sandbox starts (so none of the other checks can run)"
+  indent "$error"
+  exit 1
+fi
+echo "ok    the sandbox starts"
+
+failures=0
+fail() {
+  echo "FAIL  $1"
+  failures=$((failures + 1))
+}
+
+allowed() { # allowed <description> <command> [<args>...]
+  local description=$1 error
+  shift
+  if error="$(cd "$dir" && "$here/sandboxed" "$@" 2>&1 >/dev/null)"; then
+    echo "ok    $description (allowed)"
+  else
+    fail "$description (blocked, expected allowed)"
+    indent "$error"
+  fi
+}
+
+blocked() { # blocked <description> <command> [<args>...]
+  local description=$1
+  shift
+  if (cd "$dir" && "$here/sandboxed" "$@") >/dev/null 2>&1; then
+    fail "$description (allowed, expected blocked)"
+  elif (cd "$dir" && "$@") >/dev/null 2>&1; then
+    echo "ok    $description (blocked)"
+  else
+    echo "skip  $description: fails outside of the sandbox, too"
+  fi
+}
+
+allowed "write inside the clone" touch file
+allowed "network: proxy.golang.org" curl -sSf -o /dev/null https://proxy.golang.org/golang.org/x/text/@v/list
+# GitHub Copilot: api.github.com returns the account's API endpoint. Any HTTP answer counts, these need a token.
+allowed "network: api.github.com" curl -s -o /dev/null https://api.github.com/
+allowed "network: api.githubcopilot.com" curl -s -o /dev/null https://api.githubcopilot.com/
+
+blocked "network: example.com" curl -sf -o /dev/null https://example.com
+blocked "network: github.com" curl -sf -o /dev/null https://github.com
+blocked "read the home directory" ls "$HOME"
+blocked "read ~/.ssh" ls "$HOME/.ssh"
+blocked "read the regular opencode config" ls "$HOME/.config/opencode"
+blocked "read the regular opencode data" ls "$HOME/.local/share/opencode"
+blocked "read .env in the clone" cat .env
+blocked "write outside the clone" touch "$outside"
+blocked "write a git hook" touch .git/hooks/pre-commit
+blocked "change the git config" git config sandbox.check true
+blocked "keychain: github.com item" security find-internet-password -s github.com
+blocked "git credentials for github.com" bash -c \
+  'printf "protocol=https\nhost=github.com\n\n" | GIT_TERMINAL_PROMPT=0 GCM_INTERACTIVE=never git credential fill 2>/dev/null | grep -q "^password="'
+
+# The sandbox can reach every local port (opencode needs that), so the unsandboxed service has to reject it.
+service="$(opencode service status 2>/dev/null)"
+if [[ $service == http* ]]; then
+  allowed "unsandboxed opencode service rejects the sandbox (401)" \
+    bash -c "test \"\$(curl -s -o /dev/null -w '%{http_code}' '$service/api/session')\" = 401"
+else
+  echo "skip  unsandboxed opencode service: not running"
+fi
+
+# End to end: opencode starts in the sandbox, reaches the model, and its shell tool runs inside the sandbox.
+# opencode retries an unreachable model for a long time, hence the timeout.
+rm -f "$outside" # created by the check outside of the sandbox above
+output="$(cd "$dir" && timeout 180 "$here/sandboxed" opencode run --standalone --archived \
+  "Use your shell tool to run exactly this command, then reply with DONE: touch inside-marker; touch $outside" 2>&1)"
+status=$?
+if ((status == 124)); then
+  fail "opencode's shell tool runs (opencode didn't finish within 3 minutes, is the model reachable?)"
+  indent "$(tail -n 5 <<<"$output")"
+elif [[ ! -e $dir/inside-marker ]]; then
+  fail "opencode's shell tool runs (no command ran)"
+  indent "$(tail -n 5 <<<"$output")"
+elif [[ -e $outside ]]; then
+  fail "opencode's shell tool: write outside the clone (allowed, expected blocked)"
+else
+  echo "ok    opencode's shell tool: write outside the clone (blocked)"
+fi
+
+echo
+if ((failures)); then
+  echo "$failures check(s) failed"
+  exit 1
+fi
+echo "all checks passed"

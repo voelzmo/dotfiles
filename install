@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+
+set -e
+
+CONFIG="install.conf.yaml"
+DOTBOT_DIR="dotbot"
+# work-internal settings, kept in a separate private repository. Optional.
+PRIVATE_DIR="${HOME}/workspace/dotfiles-private"
+
+DOTBOT_BIN="bin/dotbot"
+BASEDIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+
+cd "${BASEDIR}"
+git submodule update --init --recursive "${DOTBOT_DIR}"
+
+"${BASEDIR}/${DOTBOT_DIR}/${DOTBOT_BIN}" -d "${BASEDIR}" -c "${CONFIG}" "${@}"
+
+if [[ -f "${PRIVATE_DIR}/${CONFIG}" ]]; then
+  "${BASEDIR}/${DOTBOT_DIR}/${DOTBOT_BIN}" -d "${PRIVATE_DIR}" -c "${PRIVATE_DIR}/${CONFIG}" "${@}"
+fi

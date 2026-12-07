@@ -1,0 +1,34 @@
+{
+  "filesystem": {
+    "denyRead": ["~", "**/.env", "**/.env.*"],
+    "allowRead": [
+      ".",
+      "~/.local/state/opencode-sandbox",
+      "~/.local/share/mise",
+      "~/go",
+      "~/Library/Caches/go-build",
+      "~/.gitconfig",
+      "~/.gitignore",
+      "~/workspace/dotfiles/gitignore"
+    ],
+    "allowWrite": [
+      ".",
+      "~/.local/state/opencode-sandbox",
+      "~/go/pkg/mod",
+      "~/Library/Caches/go-build"
+    ],
+    "denyWrite": []
+  },
+  "network": {
+    "allowedDomains": [
+      "proxy.golang.org",
+      "sum.golang.org",
+      "registry.npmjs.org",
+      "api.github.com:443",
+      "*.githubcopilot.com:443"
+    ],
+    "deniedDomains": [],
+    "allowLocalBinding": true
+  },
+  "allowPty": true
+}

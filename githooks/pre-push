@@ -1,0 +1,35 @@
+#!/usr/bin/env bash
+# Rejects a push if a pushed commit adds a line, or has a message, that matches a pattern from the private
+# dotfiles' public-denylist.txt: work-internal content belongs there, not into this public repository.
+# Enabled by ./install (core.hooksPath). Skip it for a single push with 'git push --no-verify'.
+set -euo pipefail
+
+denylist="${HOME}/workspace/dotfiles-private/public-denylist.txt"
+if [[ ! -f "${denylist}" ]]; then
+  echo "pre-push: ${denylist} not found, not pushing unchecked. Use 'git push --no-verify' to push anyway." >&2
+  exit 1
+fi
+patterns="$(grep -vE '^[[:space:]]*(#|$)' "${denylist}")"
+
+found=0
+while read -r _local_ref local_sha _remote_ref remote_sha; do
+  [[ "${local_sha}" =~ ^0+$ ]] && continue # deleting a remote branch
+  if [[ "${remote_sha}" =~ ^0+$ ]]; then
+    range=("${local_sha}" --not --remotes) # new remote branch: everything not pushed anywhere yet
+  else
+    range=("${remote_sha}..${local_sha}")
+  fi
+  while read -r sha; do
+    if matches="$({ git log -1 --format=%B "${sha}"; git show --format= "${sha}" | grep '^+' | grep -v '^+++'; } |
+      grep -inE -f <(printf '%s\n' "${patterns}"))"; then
+      echo "pre-push: $(git log -1 --format='%h %s' "${sha}") contains internal content:" >&2
+      printf '  %s\n' "${matches//$'\n'/$'\n'  }" >&2
+      found=1
+    fi
+  done < <(git rev-list "${range[@]}")
+done
+
+if ((found)); then
+  echo "pre-push: move it to ~/workspace/dotfiles-private, or use 'git push --no-verify' if it is fine." >&2
+  exit 1
+fi

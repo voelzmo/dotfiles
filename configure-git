@@ -1,0 +1,21 @@
+# configure global gitignore
+git config --global core.excludesfile ~/.gitignore
+
+# add git aliases
+git config --global alias.co 'checkout'
+git config --global alias.st 'status'
+git config --global alias.ci 'commit -v'
+git config --global alias.flog "log --pretty=full"
+git config --global alias.history 'log --graph --pretty=format:"%Cred%h%Creset %C(yellow)%d%Creset %s %Cgreen(%cr) %C(bold blue)<%an>%Creset" --abbrev-commit --date=relative'
+git config --global alias.suri 'submodule update --recursive --init --jobs 8'
+# use zdiff3 for conflicts
+git config --global merge.conflictstyle zdiff3
+
+# use 'ort' merge strategy https://www.scalefactory.com/blog/2021/08/20/configure-git-to-merge-using-ort/
+git config --global pull.twohead ort
+
+# use git-credential-manager and store creds in the keychain https://github.com/git-ecosystem/git-credential-manager
+# this is done automatically by the homebrew package, we don't need to fiddle with the .gitconfig here: https://docs.github.com/en/get-started/getting-started-with-git/caching-your-github-credentials-in-git#git-credential-manager
+
+# use https instead of ssh to fetch and pull from github.com: https://git-scm.com/docs/git-config#Documentation/git-config.txt-urlltbasegtinsteadOf
+git config --global url."https://github.com/".insteadOf "git@github.com:"
