@@ -95,4 +95,19 @@ registries, the Copilot API) plus `localhost`. No `.env` files, MCP servers, doc
 is generated from the global one on each start; sessions and sign-ins live in `~/.local/state/opencode-sandbox`. srt
 protects the clone's git hooks and config, but not `.envrc`, `.opencode/` or `Makefile`s, hence the review.
 
-Run `opencode-sandbox/check-sandbox` again after changing `srt-settings.json` or bumping srt.
+Run `opencode-sandbox/check-sandbox` again after changing `srt-settings.json`.
+
+### Updating srt
+
+srt is pinned in `mise-config.toml`: it is a research preview, and its settings format can change between versions.
+
+```sh
+$ mise latest npm:@anthropic-ai/sandbox-runtime   # the newest version
+# read its release notes (https://github.com/anthropics/sandbox-runtime/releases), bump the version in mise-config.toml
+$ mise install
+$ opencode-sandbox/check-sandbox
+```
+
+opencode isn't pinned, brew updates it. That doesn't change the sandbox's limits, but a new version may need domains
+that aren't allowed. If something stops working in the sandbox, `opencode-sandbox <repo> --print-logs` shows what is
+blocked.
