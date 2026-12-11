@@ -3,3 +3,11 @@ alias ungron="gron --ungron"
 
 # plain vim has no config here, so use the LazyVim setup; `vi` stays as a config-free fallback
 alias vim="nvim"
+
+# glow defaults to 120 columns max width. Let's use the actual size instead
+alias glow='glow -s light -w $(tput cols)'
+
+alias gt='gardenctl target'
+
+# use bat as a replacement for cat
+alias cat='bat'
