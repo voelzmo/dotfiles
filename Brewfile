@@ -124,8 +124,6 @@ brew "kubernetes-cli"
 brew "krew"
 # Tool that can switch between kubectl contexts easily and create aliases
 brew "kubectx"
-# A kubectl plugin for Kubernetes OpenID Connect authentication
-brew "kubelogin"
 # Template-free customization of Kubernetes YAML manifests
 brew "kustomize"
 # Simple terminal UI for git commands
