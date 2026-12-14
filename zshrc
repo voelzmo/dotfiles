@@ -187,8 +187,6 @@ export CLOUDSDK_PYTHON="$HOMEBREW_PREFIX/Frameworks/Python.framework/Versions/Cu
 # Must come after compinit.
 (( $+commands[gardenctl] )) && source <(gardenctl rc zsh)
 
-export PATH="$HOMEBREW_PREFIX/opt/openssl@1.1/bin:$PATH"
-
 # put homebrew python and pip on the path
 export PATH="$HOMEBREW_PREFIX/opt/python/libexec/bin:$PATH"
 export PATH="$HOME/.local/bin:$PATH"

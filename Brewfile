@@ -1,8 +1,5 @@
 tap "gardener/tap", trusted: true
 tap "hashicorp/tap"
-tap "homebrew/bundle"
-tap "homebrew/cask-drivers"
-tap "homebrew/cask-fonts"
 tap "microsoft/git", trusted: true
 tap "sikarugir-app/sikarugir", "https://github.com/Sikarugir-App/homebrew-sikarugir"
 tap "universal-ctags/universal-ctags", trusted: { formulae: ["universal-ctags"] }
@@ -144,8 +141,6 @@ brew "opa"
 brew "ripgrep"
 # AI coding agent, built for the terminal
 brew "opencode"
-# Cryptography and SSL/TLS Toolkit
-brew "openssl@1.1"
 # Command-line client for OpenStack
 brew "openstackclient"
 # SSL/TLS VPN implementing OSI layer 2 or 3 secure network extension
