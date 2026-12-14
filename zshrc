@@ -83,9 +83,14 @@ export K9S_SKIN="modus-operandi-tinted"
 
 # fzf: fuzzy finder with ctrl+r (history), ctrl+t (files), alt+c (cd) and ** tab completion.
 # This needs to be after compinit and the vi bindings above, as it binds into both vi keymaps and replaces ctrl+r.
-# '--color=light' is the base scheme for light terminal themes (solarized light).
+# '--color=light' is the base scheme for light terminal themes, the rest overrides it with the Modus Operandi
+# Tinted palette: the selected line uses Modus' completion background, matches are bold blue. Every text color is
+# >= 5:1 against the background it is drawn on. fg/bg -1 keep the terminal's own colors.
 # '--style=full' draws separate rounded borders around input, list and preview, so no outer '--border' is needed.
-export FZF_DEFAULT_OPTS="--height=40% --layout=reverse --style=full --color=light"
+export FZF_DEFAULT_OPTS="--height=40% --layout=reverse --style=full \
+--color=light,fg:-1,bg:-1,fg+:#000000,bg+:#f0c1cf,hl:#0031a9:bold,hl+:#0031a9:bold \
+--color=info:#595959,prompt:#721045,pointer:#a60000,marker:#006300,spinner:#3546c2,header:#00598b \
+--color=border:#9f9690,gutter:-1"
 
 # fd is a faster 'find' that respects .gitignore. Use it for ctrl+t, alt+c and ** completion.
 # FZF_CTRL_T_COMMAND/FZF_ALT_C_COMMAND are only set if fd exists, an empty value would disable the key binding.
@@ -97,8 +102,9 @@ if (( $+commands[fd] )); then
 fi
 
 # bat is a 'cat' with syntax highlighting, used for the file preview of ctrl+t.
+# The theme file is linked into ~/.config/bat/themes by install.conf.yaml, which also runs 'bat cache --build'.
 if (( $+commands[bat] )); then
-  export BAT_THEME="Solarized (light)"
+  export BAT_THEME="modus_operandi_tinted"
   export FZF_CTRL_T_OPTS="--preview 'bat --style=numbers --color=always --line-range :200 {}'"
 fi
 # alt+c previews the directory content
