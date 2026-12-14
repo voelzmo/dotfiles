@@ -7,7 +7,10 @@ alias vim="nvim"
 # glow defaults to 120 columns max width. Let's use the actual size instead
 alias glow='glow -s light -w $(tput cols)'
 
+# gardenctl shortcuts
 alias gt='gardenctl target'
+alias gtc='gardenctl target --control-plane'
+alias gtuc='gardenctl target unset control-plane'
 
 # use bat as a replacement for cat
 alias cat='bat'
