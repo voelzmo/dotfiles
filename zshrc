@@ -158,6 +158,10 @@ eval "$(mise activate zsh)"
 # source antidote
 source $HOMEBREW_PREFIX/opt/antidote/share/antidote/antidote.zsh
 
+# zsh-autosuggestions defaults to fg=8, which is 6.56:1 in Modus Operandi Tinted and looks like typed text.
+# #8a8a8a is 3.23:1 on its #fbf7f0 background: readable, but clearly a suggestion.
+ZSH_AUTOSUGGEST_HIGHLIGHT_STYLE="fg=#8a8a8a"
+
 # initialize plugins statically with ${ZDOTDIR:-~}/.zsh_plugins.txt
 antidote load
 
