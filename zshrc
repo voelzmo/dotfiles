@@ -78,6 +78,9 @@ compinit
 
 #export PATH="/usr/local/kubebuilder/bin:$PATH"
 
+# k9s' default skin has a hardcoded dark background. The skin file is linked into k9s' skins dir by install.conf.yaml.
+export K9S_SKIN="modus-operandi-tinted"
+
 # fzf: fuzzy finder with ctrl+r (history), ctrl+t (files), alt+c (cd) and ** tab completion.
 # This needs to be after compinit and the vi bindings above, as it binds into both vi keymaps and replaces ctrl+r.
 # '--color=light' is the base scheme for light terminal themes (solarized light).

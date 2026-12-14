@@ -54,6 +54,14 @@
       create: true
       glob: true
       path: ~/workspace/k9s-plugins/plugins/*.yaml
+    # selected with K9S_SKIN in zshrc. Only the skin: config.yaml next to it is written by k9s itself.
+    ~/Library/Application Support/k9s/skins/modus-operandi-tinted.yaml:
+      create: true
+      path: k9s/skins/modus-operandi-tinted.yaml
+    # selected with BAT_THEME in zshrc. bat only sees it after 'bat cache --build', see below.
+    ~/.config/bat/themes/modus_operandi_tinted.tmTheme:
+      create: true
+      path: bat/themes/modus_operandi_tinted.tmTheme
 
 - shell:
   # some casks run installers that ask for the sudo password, hence stdin.
@@ -63,6 +71,8 @@
     stdin: true
     stdout: true
     stderr: true
+  # bat is installed by brew bundle above and needs the linked themes compiled into its cache
+  - [bat cache --build, Building the bat theme cache]
   - [./configure-docker, Configuring the docker CLI for colima]
   # compiling ruby takes a while, show progress instead of appearing stuck
   - command: mise install
