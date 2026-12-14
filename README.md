@@ -49,6 +49,10 @@ shows what is missing. Icons need a Nerd Font: select "FiraCode Nerd Font" in th
 
 Language extras are listed in `nvim/lazyvim.json`, toggle them with `:LazyExtras`.
 
+The color scheme is Modus Operandi Tinted in both Neovim and iTerm (`nvim/lua/plugins/colorscheme.lua`).
+`iterm/modus_operandi_tinted.itermcolors` comes from the same plugin's `extras/iterm`, so the two palettes match.
+Import it in iTerm under Settings > Profiles > Colors > Color Presets... > Import..., then select it.
+
 ## Backup Instructions
 
 ```sh
