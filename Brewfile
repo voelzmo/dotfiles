@@ -1,12 +1,8 @@
-tap "derailed/k9s", trusted: true
 tap "gardener/tap", trusted: true
-tap "golangci/tap", trusted: true
 tap "hashicorp/tap"
 tap "homebrew/bundle"
 tap "homebrew/cask-drivers"
 tap "homebrew/cask-fonts"
-tap "homeport/tap"
-tap "int128/kubelogin"
 tap "microsoft/git", trusted: true
 tap "sikarugir-app/sikarugir", "https://github.com/Sikarugir-App/homebrew-sikarugir"
 tap "universal-ctags/universal-ctags", trusted: { formulae: ["universal-ctags"] }
@@ -68,6 +64,8 @@ brew "docker-buildx"
 brew "docker-compose"
 # Platform keystore credential helper for Docker
 brew "docker-credential-helper"
+# δyƒƒ /ˈdʏf/ - A diff tool for YAML files, and sometimes JSON
+brew "dyff"
 # YAML Parser
 brew "libyaml"
 # Command-line tool to interact with exercism.io
@@ -96,6 +94,8 @@ brew "libgpg-error"
 brew "libksba"
 # Open source programming language to build simple/reliable/efficient software
 brew "go"
+# Fast linters runner for Go.
+brew "golangci-lint"
 # Open-source build automation tool based on the Groovy and Kotlin DSL
 brew "gradle"
 # GNU grep, egrep and fgrep
@@ -114,6 +114,8 @@ brew "hub"
 brew "iproute2mac"
 # Lightweight and flexible command-line JSON processor
 brew "jq"
+# Kubernetes CLI To Manage Your Clusters In Style!
+brew "k9s"
 # Run local Kubernetes cluster in Docker
 brew "kind"
 # Kubernetes command-line interface
@@ -122,6 +124,8 @@ brew "kubernetes-cli"
 brew "krew"
 # Tool that can switch between kubectl contexts easily and create aliases
 brew "kubectx"
+# A kubectl plugin for Kubernetes OpenID Connect authentication
+brew "kubelogin"
 # Template-free customization of Kubernetes YAML manifests
 brew "kustomize"
 # Simple terminal UI for git commands
@@ -204,22 +208,12 @@ brew "yamllint"
 brew "yq"
 # General-purpose lossless data-compression library
 brew "zlib"
-# Kubernetes CLI To Manage Your Clusters In Style!
-brew "derailed/k9s/k9s", trusted: true
 # Command-line tool for authenticating with Gardener clusters
 brew "gardener/tap/gardenlogin", trusted: true
 # Command-line tool for managing Gardener clusters
 brew "gardener/tap/gardenctl-v2", trusted: true
-# Fast linters runner for Go.
-brew "golangci/tap/golangci-lint"
 # Vault
 brew "hashicorp/tap/vault", trusted: true
-# δyƒƒ /ˈdʏf/ - A diff tool for YAML files, and sometimes JSON
-brew "homeport/tap/dyff", trusted: true
-# A kubectl plugin for Kubernetes OpenID Connect authentication
-brew "int128/kubelogin/kubelogin", trusted: true
-# The command-line interface to the SourceClear platform
-brew "srcclr/srcclr/srcclr"
 # Microsoft Azure CLI 2.0
 cask "azure-cli"
 # Utility that prevents the system from going to sleep
