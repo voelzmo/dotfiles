@@ -137,11 +137,6 @@ export USE_GKE_GCLOUD_AUTH_PLUGIN=True
 # git, 'kubectl edit' and 'v' in vi command mode (see above) open this
 export EDITOR=nvim
 
-# opencode replaces ~/.config/opencode/cli.json when it saves its settings, so a link into the repo doesn't last.
-# Instead, opencode merges this over that file: the settings from the repo win over changes made in opencode.
-[[ -f ~/workspace/dotfiles/opencode/cli.json ]] &&
-  export OPENCODE_CLI_CONFIG_CONTENT="$(<~/workspace/dotfiles/opencode/cli.json)"
-
 # Compilation flags
 # export ARCHFLAGS="-arch x86_64"
 

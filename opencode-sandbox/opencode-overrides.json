@@ -1,6 +1,0 @@
-{
-  "permissions": [
-    { "action": "*",     "resource": "*",          "effect": "allow" },
-    { "action": "shell", "resource": "git push *", "effect": "ask" }
-  ]
-}

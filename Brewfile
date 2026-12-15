@@ -136,8 +136,6 @@ brew "neovim"
 brew "opa"
 # Search tool like grep and The Silver Searcher
 brew "ripgrep"
-# AI coding agent, built for the terminal
-brew "opencode"
 # Command-line client for OpenStack
 brew "openstackclient"
 # SSL/TLS VPN implementing OSI layer 2 or 3 secure network extension

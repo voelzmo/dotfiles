@@ -29,14 +29,6 @@
     ~/.config/nvim:
       create: true
       path: nvim
-    # only the themes: the rest of ~/.config/opencode holds credentials and service state. cli.json is applied
-    # via OPENCODE_CLI_CONFIG_CONTENT, see zshrc.
-    ~/.config/opencode/themes/tokyonight_day.json:
-      create: true
-      path: opencode/themes/tokyonight_day.json
-    ~/.local/bin/opencode-sandbox:
-      create: true
-      path: opencode-sandbox/opencode-sandbox
     # don't install gem documentation, that takes often longer than the gem itself
     ~/.gemrc:
       path: gemrc
