@@ -23,6 +23,23 @@ defaults write com.apple.dock minimize-to-application -bool true
 defaults write com.apple.dock mineffect -string scale
 defaults write com.apple.dock launchanim -bool false
 
+echo 'Desktops (Spaces)'
+# keep the desktops in the order they were created, so that Ctrl+N always goes to the same one
+defaults write com.apple.dock mru-spaces -bool false
+# switching to an app goes to a desktop with its windows. The default, made explicit: apps assigned to a desktop
+# rely on it, see README.
+defaults write NSGlobalDomain AppleSpacesSwitchOnActivate -bool true
+# Ctrl+1-4 switches to desktop 1-4. IDs 118-121 are "Switch to Desktop 1-4" in Keyboard Shortcuts > Mission Control.
+# The parameters are what System Settings writes: no character (65535), the key code of 1-4, Control (262144).
+# System Settings only lists these shortcuts once that many desktops exist.
+desktop_keycodes=(18 19 20 21)
+for i in "${!desktop_keycodes[@]}"; do
+  defaults write com.apple.symbolichotkeys AppleSymbolicHotKeys -dict-add "$((118 + i))" \
+    "<dict><key>enabled</key><true/><key>value</key><dict><key>parameters</key><array><integer>65535</integer><integer>${desktop_keycodes[i]}</integer><integer>262144</integer></array><key>type</key><string>standard</string></dict></dict>"
+done
+# applies keyboard shortcuts without logging out
+/System/Library/PrivateFrameworks/SystemAdministration.framework/Resources/activateSettings -u
+
 echo 'Finder'
 # files: always show extensions (also avoids being fooled by invoice.pdf.exe) and don't warn when renaming them
 defaults write NSGlobalDomain AppleShowAllExtensions -bool true

@@ -53,6 +53,19 @@ The color scheme is Modus Operandi Tinted in both Neovim and iTerm (`nvim/lua/pl
 `iterm/modus_operandi_tinted.itermcolors` comes from the same plugin's `extras/iterm`, so the two palettes match.
 Import it in iTerm under Settings > Profiles > Colors > Color Presets... > Import..., then select it.
 
+### Desktops (Spaces)
+
+`macos-defaults.sh` keeps the desktops in a fixed order and maps Ctrl+1 to Ctrl+4 to desktop 1 to 4. Rectangle
+arranges the windows within each desktop. macOS can't create desktops or assign apps to them from a script, so
+these steps stay manual:
+
+1. Create four desktops: open Mission Control (Ctrl+Up) and click `+`, e.g. for communication, coding, research and
+   operations.
+2. Assign each app to its desktop: open it there, then right-click its Dock icon > Options > Assign To: This Desktop.
+   The assignment is per app, not per window: for two desktops with a browser each, use two different browsers.
+3. Optionally make switching faster: System Settings > Accessibility > Motion > Reduce motion (search for "motion"),
+   which fades instead of sliding.
+
 ## Backup Instructions
 
 ```sh
