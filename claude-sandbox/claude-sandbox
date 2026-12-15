@@ -1,0 +1,98 @@
+#!/usr/bin/env bash
+# Runs Claude Code without permission prompts in a container with a firewall, on a separate clone of a repository.
+# See the README for what the container can reach and how to bring the commits back.
+#
+# usage: claude-sandbox [--issue <number|url>] [--rebuild] [<repo>] [-- <claude args>]
+#   --issue    writes the issue with its comments to .task.md in the clone and asks Claude to implement it
+#   --rebuild  recreates the container, e.g. for a new Claude Code version or after changing the firewall
+#   <repo>     the repository to clone, defaults to the current one
+
+set -euo pipefail
+
+config="$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")/devcontainer.json"
+issue=""
+rebuild=()
+repo="."
+while (($#)); do
+  case "$1" in
+    --issue) issue="$2"; shift 2 ;;
+    --rebuild) rebuild=(--remove-existing-container --build-no-cache); shift ;;
+    --) shift; break ;;
+    -h|--help) sed -n '5,8s/^# \{0,1\}//p' "$0"; exit 0 ;;
+    -*) echo "claude-sandbox: unknown option $1" >&2; exit 2 ;;
+    *) repo="$1"; shift ;;
+  esac
+done
+
+repo="$(git -C "${repo}" rev-parse --show-toplevel)"
+clone="${HOME}/workspace/sandbox/$(basename "${repo}")"
+
+# the clone's origin is the local repo. Its .git/config is read-only in the container, so set up what git needs there
+# now: the container has no global git config, and no gpg key to sign with.
+if [[ ! -d "${clone}" ]]; then
+  git clone "${repo}" "${clone}"
+fi
+git -C "${clone}" config user.name "$(git -C "${repo}" config user.name)"
+git -C "${clone}" config user.email "$(git -C "${repo}" config user.email)"
+git -C "${clone}" config commit.gpgsign false
+grep -qsx '.task.md' "${clone}/.git/info/exclude" || echo '.task.md' >> "${clone}/.git/info/exclude"
+
+if [[ -n "${issue}" ]]; then
+  # runs in the real repo, where gh finds the GitHub host and repository from its remote
+  (cd "${repo}" && gh issue view "${issue}" --json title,url,body,comments --jq '
+    "# \(.title)\n\n\(.url)\n\n\(.body)\n" +
+    (.comments | map("\n## Comment by \(.author.login)\n\n\(.body)\n") | join(""))') > "${clone}/.task.md"
+  echo "claude-sandbox: wrote the issue to ${clone}/.task.md, review it for anything odd before Claude reads it"
+fi
+
+# Claude's settings for the API: the env block of ~/.claude/settings.json, where a gateway may write its URL,
+# API key, models and metrics endpoint. ANTHROPIC_* variables of the shell take precedence. Read on each start and
+# passed to Claude on each start, not stored in the container: a new API key only needs a new start.
+declare -A env=()
+settings="${HOME}/.claude/settings.json"
+if [[ -f "${settings}" ]]; then
+  while IFS= read -r kv; do
+    env["${kv%%=*}"]="${kv#*=}"
+  done < <(jq -r '.env // {} | to_entries[] | "\(.key)=\(.value)"' "${settings}")
+fi
+for v in $(compgen -e | grep -E '^ANTHROPIC_'); do
+  env["${v}"]="${!v}"
+done
+
+# A gateway on the Mac is reached as host.docker.internal, and only its port is opened: every URL pointing at it is
+# rewritten. Without a gateway, the Anthropic hosts are allowed instead. Both are baked into the
+# image: after a change, use --rebuild.
+base_url="${env[ANTHROPIC_BASE_URL]:-}"
+export CLAUDE_SANDBOX_GATEWAY_PORT="" CLAUDE_SANDBOX_EXTRA_DOMAINS=""
+if [[ "${base_url}" =~ ^http://(localhost|127\.0\.0\.1):([0-9]+)(/.*)?$ ]]; then
+  port="${BASH_REMATCH[2]}"
+  CLAUDE_SANDBOX_GATEWAY_PORT="${port}"
+  for k in "${!env[@]}"; do
+    env["${k}"]="${env[${k}]//http:\/\/localhost:${port}/http://host.docker.internal:${port}}"
+    env["${k}"]="${env[${k}]//http:\/\/127.0.0.1:${port}/http://host.docker.internal:${port}}"
+  done
+elif [[ "${base_url}" =~ ^https://([^/:]+)(/.*)?$ ]]; then
+  CLAUDE_SANDBOX_EXTRA_DOMAINS="${BASH_REMATCH[1]}"
+elif [[ -z "${base_url}" ]]; then
+  CLAUDE_SANDBOX_EXTRA_DOMAINS="api.anthropic.com claude.ai console.anthropic.com platform.claude.com"
+else
+  echo "claude-sandbox: can't allow ANTHROPIC_BASE_URL=${base_url} in the firewall" >&2
+  exit 1
+fi
+remote_env=()
+for k in "${!env[@]}"; do
+  remote_env+=(--remote-env "${k}=${env[${k}]}")
+done
+
+# fails if the firewall's checks fail: Claude doesn't start then
+devcontainer up --workspace-folder "${clone}" --config "${config}" "${rebuild[@]}" >/dev/null
+
+args=("$@")
+if [[ -n "${issue}" && ${#args[@]} -eq 0 ]]; then
+  args=("Implement the issue described in .task.md. Create a branch for it first, prefixed with enh/ for enhancements \
+and fix/ for bugfixes. Run the tests and linters that cover your change. Commit atomically, using conventional commits: \
+e.g. generated code goes into its own commit. Pushing isn't possible from here, the commits are reviewed and pushed \
+outside of this container.")
+fi
+exec devcontainer exec --workspace-folder "${clone}" --config "${config}" "${remote_env[@]}" \
+  claude --dangerously-skip-permissions "${args[@]}"

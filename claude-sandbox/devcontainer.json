@@ -1,0 +1,27 @@
+// Container for running Claude Code without permission prompts, on a clone of a repository. Started by
+// claude-sandbox, see README.
+{
+  "name": "claude-sandbox",
+  "build": {
+    "dockerfile": "Dockerfile",
+    "args": {
+      "GATEWAY_PORT": "${localEnv:CLAUDE_SANDBOX_GATEWAY_PORT}",
+      "EXTRA_DOMAINS": "${localEnv:CLAUDE_SANDBOX_EXTRA_DOMAINS}"
+    }
+  },
+  // for iptables in init-firewall.sh. Only root in the container has them, and the user can only run that script.
+  "runArgs": ["--cap-add=NET_ADMIN", "--cap-add=NET_RAW"],
+  "remoteUser": "dev",
+  "workspaceMount": "source=${localWorkspaceFolder},target=/workspace/${localWorkspaceFolderBasename},type=bind",
+  "workspaceFolder": "/workspace/${localWorkspaceFolderBasename}",
+  "mounts": [
+    // git on the Mac runs these when it works in the clone: the container must not change them
+    "source=${localWorkspaceFolder}/.git/config,target=/workspace/${localWorkspaceFolderBasename}/.git/config,type=bind,readonly",
+    "source=${localWorkspaceFolder}/.git/hooks,target=/workspace/${localWorkspaceFolderBasename}/.git/hooks,type=bind,readonly",
+    // shared by all repos, kept across rebuilds: Claude's sign-in and sessions, go modules and build caches
+    "source=claude-sandbox-claude,target=/home/dev/.claude,type=volume",
+    "source=claude-sandbox-go,target=/go,type=volume",
+    "source=claude-sandbox-cache,target=/home/dev/.cache,type=volume"
+  ],
+  "postStartCommand": "sudo /usr/local/bin/init-firewall.sh"
+}

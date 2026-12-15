@@ -1,0 +1,2 @@
+# the only command the container's user may run as root. No arguments: the allowed hosts can't be extended.
+dev ALL=(root) NOPASSWD: /usr/local/bin/init-firewall.sh ""

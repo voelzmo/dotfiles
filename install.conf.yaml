@@ -29,6 +29,9 @@
     ~/.config/nvim:
       create: true
       path: nvim
+    ~/.local/bin/claude-sandbox:
+      create: true
+      path: claude-sandbox/claude-sandbox
     # don't install gem documentation, that takes often longer than the gem itself
     ~/.gemrc:
       path: gemrc

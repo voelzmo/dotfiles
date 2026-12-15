@@ -1,0 +1,21 @@
+# The only hosts the container can reach, on port 443. Every host is a way to send data out, too: only add hosts that
+# don't accept anonymous uploads. claude-sandbox adds the Anthropic hosts when no gateway is used.
+
+# GitHub: cloning go modules that aren't on the proxy, release assets for tools in 'make generate' and envtest
+github.com
+api.github.com
+codeload.github.com
+objects.githubusercontent.com
+release-assets.githubusercontent.com
+raw.githubusercontent.com
+
+# Go modules and toolchains
+proxy.golang.org
+sum.golang.org
+
+# npm, e.g. for npx
+registry.npmjs.org
+
+# Kubernetes release binaries
+dl.k8s.io
+cdn.dl.k8s.io
