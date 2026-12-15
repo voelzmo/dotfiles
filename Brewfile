@@ -2,7 +2,6 @@ tap "gardener/tap", trusted: true
 tap "hashicorp/tap"
 tap "microsoft/git", trusted: true
 tap "sikarugir-app/sikarugir", "https://github.com/Sikarugir-App/homebrew-sikarugir"
-tap "universal-ctags/universal-ctags", trusted: { formulae: ["universal-ctags"] }
 # Plugin manager for zsh, inspired by antigen and antibody
 brew "antidote"
 # Official Amazon AWS command-line interface
@@ -43,8 +42,6 @@ brew "clang-format"
 brew "cmake"
 # Container runtimes on MacOS (and Linux) with minimal setup
 brew "colima", restart_service: :changed
-# Diff your Docker containers
-brew "container-diff"
 # Portable Foreign Function Interface library
 brew "libffi"
 # Reference implementation for the Development Containers specification
@@ -61,10 +58,10 @@ brew "docker-buildx"
 brew "docker-compose"
 # Platform keystore credential helper for Docker
 brew "docker-credential-helper"
-# δyƒƒ /ˈdʏf/ - A diff tool for YAML files, and sometimes JSON
-brew "dyff"
 # YAML Parser
 brew "libyaml"
+# Diff tool for YAML files, and sometimes JSON
+brew "dyff"
 # Command-line tool to interact with exercism.io
 brew "exercism"
 # Simple, fast and user-friendly alternative to find
@@ -91,7 +88,7 @@ brew "libgpg-error"
 brew "libksba"
 # Open source programming language to build simple/reliable/efficient software
 brew "go"
-# Fast linters runner for Go.
+# Fast linters runner for Go
 brew "golangci-lint"
 # Open-source build automation tool based on the Groovy and Kotlin DSL
 brew "gradle"
@@ -149,8 +146,6 @@ brew "openvpn"
 brew "pandoc"
 # Shell command parallelization utility
 brew "parallel"
-# Perl compatible regular expressions library
-brew "pcre"
 # Pinentry for GPG on Mac
 brew "pinentry-mac"
 # Execute binaries from Python packages in isolated environments
@@ -173,18 +168,12 @@ brew "shellcheck"
 brew "starship"
 # Tail multiple Kubernetes pods & their containers
 brew "stern"
-# Code-search similar to ack
-brew "the_silver_searcher"
 # Simple TTY terminal I/O application
 brew "tio"
-# Instant terminal sharing
-brew "tmate"
 # Display directories as trees (with optional color/HTML output)
 brew "tree"
 # Parser generator tool
 brew "tree-sitter-cli"
-# Maintained ctags implementation
-brew "universal-ctags", args: ["HEAD"]
 # Modern watch command
 brew "viddy"
 # Executes a program periodically, showing output fullscreen
@@ -245,8 +234,6 @@ cask "sikarugir-app/sikarugir/sikarugir", trusted: true
 cask "slack"
 # Graphical client for Git version control
 cask "sourcetree"
-# Keyboard configurator
-cask "via"
 # Open-source code editor
 cask "visual-studio-code"
 # Multimedia player
