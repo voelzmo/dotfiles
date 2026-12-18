@@ -53,7 +53,7 @@ autoload -Uz edit-command-line
 zle -N edit-command-line
 bindkey -M vicmd 'v' edit-command-line
 
-alias ls='ls --color=auto'
+alias ls='ls --color=auto --group-directories-first'
 
 # --- completion ---
 

@@ -1,9 +1,9 @@
 # Image for claude-sandbox, see README. Rebuild with 'claude-sandbox --rebuild' to update Claude Code.
-FROM node:lts-bookworm-slim AS node
+FROM node:lts-trixie-slim AS node
 
 # Go lives in /usr/local/go, GOPATH is /go. GOTOOLCHAIN=auto (the default) fetches the version a go.mod asks for
 # from proxy.golang.org, so this tag doesn't need to track Gardener's Go version.
-FROM golang:bookworm
+FROM golang:trixie
 
 COPY --from=node /usr/local/bin/node /usr/local/bin/node
 COPY --from=node /usr/local/lib/node_modules /usr/local/lib/node_modules

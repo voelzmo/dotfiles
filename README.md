@@ -12,9 +12,8 @@ $ xcode-select --install
 $ git clone --recursive https://github.com/voelzmo/dotfiles.git ~/workspace/dotfiles
 $ cd ~/workspace/dotfiles
 
-# install homebrew, clone voelzmo/k9s-plugins to ~/workspace and link the config files
-# (including the k9s plugins), then install apps (brew bundle), ruby and node (mise) and the
-# kubectl/gcloud plugins. Safe to re-run.
+# installs homebrew, links the configs (incl. voelzmo/k9s-plugins), apps (brew bundle),
+# ruby/node (mise) and kubectl/gcloud plugins. Safe to re-run.
 $ ./install
 ```
 
@@ -30,12 +29,8 @@ patterns in that repository's `public-denylist.txt`, and refuses to push uncheck
 
 See https://hci.rwth-aachen.de/usgermankeyboard
 
-`./install` downloads the layout (checksum-verified) and installs it to `/Library/Keyboard Layouts`,
-which asks for your password on the first run. Two manual steps remain, because macOS only offers
-the layout after a re-login:
-
-1. Log out and in, then add the layout under System Settings > Keyboard > Input Sources.
-2. Optionally make the login window use it as well:
+`./install` installs the layout (checksum-verified, asks for your password once). Then log out and in, and add it
+under System Settings > Keyboard > Input Sources. Optionally use it in the login window, too:
 
 ```sh
 $ ./install-keyboard-layout.sh --login-window
@@ -43,91 +38,67 @@ $ ./install-keyboard-layout.sh --login-window
 
 ### Neovim (LazyVim)
 
-`nvim/` is a [LazyVim](https://www.lazyvim.org) config, linked to `~/.config/nvim`. The first `nvim` start
-installs the plugins, the language servers follow when you open a file of that language. `:checkhealth`
-shows what is missing. Icons need a Nerd Font: select "FiraCode Nerd Font" in the iTerm profile.
+`nvim/` is a [LazyVim](https://www.lazyvim.org) config, linked to `~/.config/nvim`. Plugins install on the first
+start, language servers when you open a matching file; `:checkhealth` shows what's missing. Language extras live in
+`nvim/lazyvim.json` (toggle with `:LazyExtras`). Icons need "FiraCode Nerd Font" in the iTerm profile.
 
-Language extras are listed in `nvim/lazyvim.json`, toggle them with `:LazyExtras`.
-
-The color scheme is Modus Operandi Tinted in both Neovim and iTerm (`nvim/lua/plugins/colorscheme.lua`).
-`iterm/modus_operandi_tinted.itermcolors` comes from the same plugin's `extras/iterm`, so the two palettes match.
-Import it in iTerm under Settings > Profiles > Colors > Color Presets... > Import..., then select it.
+Neovim and iTerm both use Modus Operandi Tinted. Import `iterm/modus_operandi_tinted.itermcolors` under iTerm
+Settings > Profiles > Colors > Color Presets... > Import..., then select it.
 
 ### Desktops (Spaces)
 
-`macos-defaults.sh` keeps the desktops in a fixed order and maps Ctrl+1 to Ctrl+4 to desktop 1 to 4. Rectangle
-arranges the windows within each desktop. macOS can't create desktops or assign apps to them from a script, so
-these steps stay manual:
+`macos-defaults.sh` fixes the desktop order and maps Ctrl+1–4 to desktops 1–4; Rectangle arranges windows within
+them. macOS can't script the rest:
 
-1. Create four desktops: open Mission Control (Ctrl+Up) and click `+`, e.g. for communication, coding, research and
-   operations.
-2. Assign each app to its desktop: open it there, then right-click its Dock icon > Options > Assign To: This Desktop.
-   The assignment is per app, not per window: for two desktops with a browser each, use two different browsers.
-3. Optionally make switching faster: System Settings > Accessibility > Motion > Reduce motion (search for "motion"),
-   which fades instead of sliding.
+1. Create four desktops in Mission Control (Ctrl+Up, click `+`).
+2. Assign apps: open each on its desktop, then Dock icon > Options > Assign To: This Desktop. This is per app, so two
+   desktops with a browser each need two different browsers.
+3. Optional: System Settings > Accessibility > Motion > Reduce motion fades instead of sliding.
 
 ## Backup Instructions
 
 ```sh
-# neovim: plugins are pinned in nvim/lazy-lock.json. ':Lazy update' (or <leader>l, then U) bumps them,
-# commit the lockfile afterwards.
-# backup homebrew packages. Review the diff afterwards: brew also dumps transitive
-# dependencies as if you had picked them, remove those again.
+# homebrew: review the diff, brew also dumps transitive dependencies — remove those
 $ brew bundle dump --force
 
-# backup kubectl plugins
 $ kubectl krew list > kubectl-krew-plugins.txt
 
-# export Rectangle settings from menu to RectangleConfig.json
-
-# iterm2 loads its settings from com.googlecode.iterm2.plist in this repo (macos-defaults.sh sets that up).
-# Settings > General > Settings controls when it writes changes back. Review the diff before committing.
-# Don't use "Export All Settings and Data" for this: it includes the AI chat database and keychain entries.
+# neovim: ':Lazy update' (<leader>l, U) bumps nvim/lazy-lock.json, commit it afterwards
+# rectangle: export settings from the menu to RectangleConfig.json
+# iterm2: writes back to com.googlecode.iterm2.plist directly (see Settings > General > Settings), review the diff.
+#   Don't use "Export All Settings and Data": it includes the AI chat database and keychain entries.
 ```
 
 ## Claude sandbox
 
-`claude-sandbox` runs Claude Code without permission prompts in a container (colima, via the `devcontainer` CLI), on a
-separate clone of a repository. Its firewall only lets through the hosts in `claude-sandbox/allowed-domains` and the
-gateway in `ANTHROPIC_BASE_URL`. Pushing to GitHub, and anything else that needs credentials, stays outside.
+`claude-sandbox` runs Claude Code without permission prompts in a container (colima + `devcontainer` CLI), on a
+separate clone at `~/workspace/sandbox/<repo>`. Pushing and anything else needing credentials stays on the Mac.
 
 ```sh
-# clones the repo to ~/workspace/sandbox/<repo> on the first start, reuses that clone afterwards.
-# --issue writes the issue to .task.md in the clone and asks Claude to implement it.
-$ claude-sandbox --issue 1234 [<repo>]
-# or start it with a prompt, or interactively
-$ claude-sandbox [<repo>] [-- <claude args>]
+$ claude-sandbox --issue 1234 [<repo>]          # writes the issue to .task.md and asks Claude to implement it
+$ claude-sandbox [<repo>] [-- <claude args>]    # with a prompt, or interactively
+$ claude-sandbox --rebuild                       # after changing allowed-domains, the gateway port or Claude's version
 
-# bring the commits back into the real repo, and review them before running anything from them
+# review the commits, then re-create them signed (the container can't sign) and push as usual
 $ git fetch ~/workspace/sandbox/<repo> <branch>:sandbox/<branch>
 $ git log -p master..sandbox/<branch>
-# commits from the container aren't signed: re-create them signed, then push as usual
 $ git switch -c <branch> sandbox/<branch> && git rebase --force-rebase --gpg-sign master
 ```
 
-The clone's `origin` is the local repo: update it with `git -C ~/workspace/sandbox/<repo> pull`, or delete it to get a
-fresh one. Only use `git fetch` on the clone from the Mac, don't run git in it: the clone's files and `.git` are
-writable from the container, except for `.git/config` and `.git/hooks`.
+**The clone**: its `origin` is the local repo. Update it with `git -C ~/workspace/sandbox/<repo> pull`, or delete it for
+a fresh one. From the Mac, only `git fetch` from it: everything but `.git/config` and `.git/hooks` is writable from the
+container.
 
-The container sees nothing of the Mac except the clone and its own volumes for Claude's sign-in and sessions, the go
-modules and build caches. No SSH keys, kubeconfigs, GitHub tokens, docker socket or `~/.claude`. Its firewall:
+**Isolation**: the container sees only the clone and its own volumes (Claude sign-in, sessions, go caches) — no SSH
+keys, kubeconfigs, tokens, docker socket or `~/.claude`. The firewall allows port 443 of the hosts in
+`claude-sandbox/allowed-domains` only, pins their addresses in `/etc/hosts`, blocks DNS and telemetry, and checks itself
+on each start (Claude doesn't start if a check fails). A missing host shows up as a failing name lookup: add it only if
+it doesn't accept uploads without credentials.
 
-- allows only port 443 of the hosts in `allowed-domains`, plus the gateway's port on the Mac (`host.docker.internal`)
-  if `ANTHROPIC_BASE_URL` points to `localhost`. Without `ANTHROPIC_BASE_URL`, it allows the Anthropic hosts instead.
+**Gateway**: Claude uses the `env` block of `~/.claude/settings.json` (shell `ANTHROPIC_*` variables win). A `localhost`
+gateway is rewritten to `host.docker.internal` and its port is let through; without `ANTHROPIC_BASE_URL` the Anthropic
+hosts are allowed instead. Start the gateway first, and restart `claude-sandbox` after restarting the gateway.
 
-Claude in the container uses the `env` block of `~/.claude/settings.json` (`ANTHROPIC_*` variables of the shell take
-precedence), read on each start. A gateway on `localhost` may write its URL, API key, models and metrics endpoint there: their
-`localhost` URLs are rewritten to `host.docker.internal`. Start the gateway before `claude-sandbox`, and start
-`claude-sandbox` again after restarting the gateway. If the gateway isn't running, the firewall's check fails and
-Claude doesn't start. Other settings in `~/.claude` don't reach the container.
-- pins these hosts' addresses in `/etc/hosts` and blocks DNS: lookups of made-up names could carry data out, too.
-- doesn't allow telemetry hosts. They accept data from anyone, see `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC`.
-- checks itself on each start, and Claude doesn't start if a check fails.
-
-It isn't airtight: proxy.golang.org fetches any module path it's asked for, from any host. What protects you is that
-there are no secrets in the container except the gateway token, and that nothing leaves it without your review.
-Things that need docker (kind, the local Gardener setup, e2e tests) don't work in the container: run them on the Mac.
-
-`allowed-domains`, the gateway's port and the Claude Code version are baked into the image. After changing them, run
-`claude-sandbox --rebuild`. A host that's missing shows up as a failing name lookup in the container: add it to
-`allowed-domains` only if it doesn't accept uploads without credentials.
+**Limits**: not airtight — proxy.golang.org fetches any module from any host. The protection is that the only secret
+inside is the gateway token, and nothing leaves without your review. Docker-based work (kind, local Gardener, e2e
+tests) runs on the Mac.
